@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: secure_fintech
+    volumes:
+      - mongo_data:/data/db
+
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    env_file:
+      - ./ml-service/.env.example
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    env_file:
+      - ./server/.env.example
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/secure_fintech
+      FRAUD_SERVICE_URL: http://ml-service:8000
+      CLIENT_URL: http://localhost:4173
+    depends_on:
+      - mongo
+      - ml-service
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+    volumes:
+      - receipt_uploads:/app/uploads
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    depends_on:
+      - server
+    ports:
+      - "4173:80"
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  receipt_uploads:
+
