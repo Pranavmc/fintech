@@ -1,0 +1,30 @@
+# Node.js
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.production.local
+.env.development.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+.env
+
+# Terraform
+.terraform/
+terraform.tfstate*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
